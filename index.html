@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en" data-style="classic">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Reckoning</title>
+<meta name="claude:search" content="A library of branching fantasy stories to read and play on a phone. The reader makes choices for the main character, keeps a ledger of promises, and reaches one of many endings, each explained by a page that traces the choices behind it. Dark slate pages with woodcut chapter art. Interactive fiction, gamebook, choose your path.">
+<meta name="theme-color" content="#11181d">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-32.png"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400&family=Alegreya+Sans:wght@400;500;700&family=IM+Fell+DW+Pica:ital@0;1&display=swap">
+<style>
+:root{--rad:12px;--rads:8px;--fs:19px;--tab:62px;--title:"IM Fell DW Pica","Iowan Old Style",Georgia,serif;--read:"Alegreya","Iowan Old Style",Georgia,serif;--ui:"Alegreya Sans","Segoe UI",system-ui,sans-serif}
+[data-style=tiles]{--rad:3px;--rads:3px;--tab:0px}
+[data-style=outline]{--rad:8px;--rads:6px}
+[data-style=poster]{--rad:0px;--rads:0px}
+[data-style=soft]{--rad:24px;--rads:18px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:17px/1.45 var(--ui);overflow:hidden;display:flex;flex-direction:column}
+button,input{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+h1,h2,h3{font-family:var(--title);font-weight:400;margin:0;line-height:1.12;text-wrap:balance}
+h1{font-size:34px}h2{font-size:25px}h3{font-size:21px}
+p{margin:0}
+.mut{color:var(--mut)}
+svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header.bar{display:flex;align-items:center;gap:6px;min-height:52px;padding:env(safe-area-inset-top) 8px 0 16px;border-bottom:1px solid var(--bd);flex:none}
+header.bar>span{flex:1;font-size:16px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header.bar button{width:44px;height:44px;display:grid;place-items:center;color:var(--mut)}
+.menubtn{display:none!important}
+[data-style=tiles] .menubtn{display:grid!important;margin-left:-10px}
+main{flex:1;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
+.wrap{max-width:660px;margin:0 auto;padding:20px 18px 32px;display:grid;gap:18px}
+nav.tabs{display:flex;flex:none;height:calc(var(--tab) + env(safe-area-inset-bottom));padding-bottom:env(safe-area-inset-bottom);border-top:1px solid var(--bd);background:var(--card)}
+nav.tabs>button{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;color:var(--mut)}
+nav.tabs>button.on{color:var(--tx)}nav.tabs>button.on>svg{color:var(--acc)}
+[data-style=tiles] nav.tabs{display:none}
+.card{background:var(--card);border:1px solid transparent;border-radius:var(--rad);padding:16px;display:grid;gap:12px}
+[data-style=outline] .card,[data-style=outline] .pick{background:transparent;border-color:var(--bd)}
+[data-style=poster] .card{margin-inline:-18px;padding-inline:18px}
+[data-style=poster] h1{font-size:46px}[data-style=poster] h2{font-size:32px}
+.btn{min-height:48px;border-radius:var(--rads);background:var(--card2);padding:10px 16px;font-weight:500;display:flex;align-items:center;justify-content:center;gap:10px;text-align:center}
+.btn.pri{background:var(--acc);color:var(--onacc);font-weight:700}
+.btn.dan{color:var(--dan)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1 1 130px}
+/* reader */
+.art{display:block;width:100%;aspect-ratio:360/170;background:var(--bg)}
+.page{max-width:640px;margin:0 auto;padding:22px 20px 40px;font:400 var(--fs)/1.56 var(--read);min-height:100%;display:flex;flex-direction:column}
+.page h1{margin:4px 0 20px}
+.page .say,.page .ps{display:grid;gap:.85em}
+.page .say{padding-bottom:1.1em;margin-bottom:1.1em;border-bottom:1px solid var(--bd)}
+.page p{hyphens:manual;overflow-wrap:break-word}
+.picks{margin-top:30px;display:grid;gap:10px;font-family:var(--read)}
+.pick{position:relative;overflow:hidden;min-height:58px;padding:13px 16px;border-radius:var(--rads);background:var(--card);border:1px solid var(--bd);font-size:calc(var(--fs) - 1px);line-height:1.36;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:pan-y}
+.pick.hold{border-color:var(--acc);display:flex;gap:12px;align-items:center}
+.pick.hold>svg{width:26px;height:26px;color:var(--acc);stroke-width:1.5;position:relative}
+.pick.hold>span{position:relative;flex:1}
+.pick.hold>span>small{display:block;font:14px/1.3 var(--ui);color:var(--mut);margin-top:3px}
+.pick>i{position:absolute;inset:0;background:var(--acc);opacity:.34;transform:scaleX(0);transform-origin:left}
+.pick.going>i{transform:scaleX(1);transition:transform .75s linear}
+.pick.sel>i{transform:scaleX(1);opacity:.2}
+.pick:active:not(.hold){background:var(--card2)}
+.endmark{font:16px/1.4 var(--ui);color:var(--mut);margin-bottom:4px}
+/* library */
+.story{padding:0;overflow:hidden;gap:0}
+.story>.in{padding:16px 16px 18px;display:grid;gap:12px}
+.story .btn{width:100%}
+.meta{font-size:15.5px;color:var(--mut)}
+.later{display:grid;gap:4px;padding:14px 0;border-top:1px solid var(--bd)}h2+.later{border-top:0;padding-top:12px}
+/* record */
+.prom{display:grid;grid-template-columns:26px 1fr;gap:12px;padding:13px 0;border-top:1px solid var(--bd)}
+.prom:first-of-type{border-top:0}
+.prom>svg{margin-top:2px}
+.prom p{font:18px/1.4 var(--read)}
+.prom small{font-size:15px;color:var(--mut)}
+.prom.broken p{text-decoration:line-through;text-decoration-thickness:1px;text-decoration-color:var(--acc)}
+.prom.broken>svg,.prom.open>svg{color:var(--acc)}
+/* reckoning */
+.rk{list-style:none;margin:0;padding:0;display:grid;gap:0}
+.rk>li{padding:14px 0 14px 24px;position:relative;font:18px/1.42 var(--read)}
+.rk>li::before{content:"";position:absolute;left:5px;top:0;bottom:0;width:1px;background:var(--bd)}
+.rk>li::after{content:"";position:absolute;left:0;top:23px;width:11px;height:11px;border-radius:50%;background:var(--acc)}
+.rk>li>p+p{margin-top:6px;color:var(--mut)}
+.plain{margin:0;padding:0;list-style:none;display:grid;gap:9px;font:17px/1.4 var(--read);color:var(--mut)}
+summary{min-height:44px;display:flex;align-items:center;cursor:pointer}
+.slot{display:flex;align-items:center;gap:12px;width:100%;min-height:54px;padding:8px 0;border-top:1px solid var(--bd)}
+.slot:first-of-type{border-top:0}
+.slot>span{flex:1}.slot small{display:block;font-size:15px;color:var(--mut)}
+.slot.no{color:var(--mut)}
+/* settings */
+.themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.th{min-height:52px;padding:8px 10px;border-radius:var(--rads);border:1px solid var(--bd);display:flex;align-items:center;gap:10px;font-size:16px;line-height:1.15}
+.th.on,.seg>button.on{background:var(--sel)}
+.sw{display:flex;border-radius:5px;overflow:hidden;border:1px solid var(--bd);flex:none}.sw>i{width:11px;height:28px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg>button{flex:1 1 auto;min-height:46px;padding:6px 12px;border-radius:var(--rads);border:1px solid var(--bd);text-align:center}
+.set{display:flex;align-items:center;gap:14px;width:100%;min-height:52px}.set>span{flex:1}.set small{display:block;color:var(--mut);font-size:15px;line-height:1.3}
+.tog{width:48px;height:28px;border-radius:14px;background:var(--bd);position:relative;flex:none}.tog::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:var(--tx);top:3px;left:3px;transition:left .15s}
+.tog.on{background:var(--acc)}.tog.on::after{left:23px;background:var(--onacc)}
+.cols{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.cols label{display:grid;gap:4px;font-size:14px;text-align:center}.cols input{width:100%;height:46px;padding:2px;border:1px solid var(--bd);border-radius:var(--rads);background:none}
+/* sheet, drawer, toast */
+.veil{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:5}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:88%;overflow:auto;background:var(--card);border-radius:var(--rad) var(--rad) 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));z-index:6;display:grid;gap:14px;max-width:660px;margin:auto;border-top:1px solid var(--bd);overscroll-behavior:contain}
+.drawer{position:fixed;left:0;top:0;bottom:0;width:min(290px,82vw);background:var(--card);z-index:6;padding:calc(18px + env(safe-area-inset-top)) 10px;display:grid;align-content:start;gap:4px}
+.drawer>button{min-height:54px;padding:0 12px;display:flex;gap:14px;align-items:center;font-size:19px}.drawer>button.on{background:var(--sel)}
+.back{border-bottom:1px solid var(--bd);padding-bottom:16px;display:grid;gap:10px;font:17px/1.5 var(--read)}.back b{color:var(--acc2);font-weight:500}
+.toast{position:fixed;left:16px;right:16px;bottom:calc(var(--tab) + 18px + env(safe-area-inset-bottom));z-index:9;background:var(--tx);color:var(--bg);border-radius:var(--rads);padding:12px 16px;max-width:520px;margin:auto}
+@media(prefers-reduced-motion:no-preference){.page.fresh>*{animation:in .35s ease-out}@keyframes in{from{opacity:0}}}
+</style>
+</head>
+<body>
+<div id="app" style="display:contents"></div>
+<input type="file" id="file" accept=".txt,.json,text/plain,application/json" hidden>
+<script>
+/* Reckoning story engine: parses a .story.txt file and plays it. No eval, no HTML in stories. */
+const Engine=(()=>{
+const SPLIT=s=>s.split('|').map(x=>x.trim());
+/* conditions:  flag  !flag  num>=3  entry:open  a & b  a / b  ( ) */
+function cond(src){
+  const t=src.match(/[()&/!]|[a-z_][a-z0-9_]*(?::[a-z]+|\s*(?:>=|<=|!=|=|>|<)\s*-?\d+)?/gi)||[];
+  if(t.join('').replace(/\s/g,'')!==src.replace(/\s/g,''))throw Error('Bad condition: '+src);
+  let i=0;
+  const or=()=>{let a=and();while(t[i]==='/'){i++;const l=a,r=and();a=v=>l(v)||r(v)}return a};
+  const and=()=>{let a=un();while(t[i]==='&'){i++;const l=a,r=un();a=v=>l(v)&&r(v)}return a};
+  const un=()=>{const k=t[i++];if(k===undefined)throw Error('Bad condition: '+src);
+    if(k==='!'){const f=un();return v=>!f(v)}
+    if(k==='('){const f=or();if(t[i++]!==')')throw Error('Missing ) in '+src);return f}
+    let m;if(m=k.match(/^(\w+):(\w+)$/))return m[2]==='changed'?v=>!!(v.now&&v.now[m[1]]):v=>v.rec[m[1]]===m[2];
+    if(m=k.match(/^(\w+)\s*(>=|<=|!=|=|>|<)\s*(-?\d+)$/)){const n=+m[3],o=m[2];return v=>{const x=+(v.vars[m[1]]||0);return o==='>='?x>=n:o==='<='?x<=n:o==='!='?x!==n:o==='='?x===n:o==='>'?x>n:x<n}}
+    if(/^\w+$/.test(k))return v=>!!v.vars[k];
+    throw Error('Bad condition: '+src)};
+  const f=or();if(i<t.length)throw Error('Bad condition: '+src);
+  f.reads=[...src.matchAll(/([a-z_]\w*)(:[a-z]+)?/gi)].map(m=>m[1]+(m[2]?':':''));f.src=src;return f}
+function pre(line){const m=line.match(/^\[([^\]]+)\]\s*(.*)$/s);return m?{c:cond(m[1]),s:m[2]}:{c:null,s:line}}
+function effects(s){return s.split(/[;,]/).map(x=>x.trim()).filter(Boolean).map(x=>{let m;
+  if(m=x.match(/^(\w+):(\w+)$/))return {k:'rec',id:m[1],v:m[2]};
+  if(m=x.match(/^(\w+)\s*([+\-=])\s*(\d+)$/))return {k:'var',id:m[1],o:m[2],n:+m[3]};
+  if(/^\w+$/.test(x))return {k:'var',id:x,o:'=',n:1};throw Error('Bad effect: '+x)})}
+/* inline text with nested alternatives: {cond? shown | otherwise} */
+function inline(s){let i=0;
+  const seq=stop=>{const out=[];let b='';const push=()=>{if(b)out.push(b);b=''};
+    while(i<s.length){const c=s[i];
+      if(c==='{'){const m=s.slice(i).match(/^\{([^?{}]+)\?/);if(!m)throw Error('Bad { } in text: '+s.slice(i,i+40));push();i+=m[0].length;
+        const a=seq('|}');let e=[];if(s[i]==='|'){i++;e=seq('}')}
+        if(s[i]!=='}')throw Error('Missing } in text: '+s.slice(0,40));i++;out.push({c:cond(m[1].trim()),a,b:e})}
+      else if(stop.includes(c)){push();return out}
+      else if(c==='}')throw Error('Extra } in text: '+s.slice(0,40));
+      else{b+=c;i++}}
+    push();return out};
+  return seq('')}
+function cmd(key,s){
+  if(key==='do')return {k:'do',e:s.split(';').map(x=>pre(x.trim())).filter(p=>p.s).map(p=>({c:p.c,l:effects(p.s)}))};
+  const p=pre(s),q=p.s.indexOf('|'),b=q<0?[p.s.trim()]:[p.s.slice(0,q).trim(),p.s.slice(q+1).trim()];
+  if(key==='note')return {k:'note',c:p.c,id:b[0],t:inline(b[1]||'')};
+  if(key==='because')return {k:'because',c:p.c,id:b[0],t:inline(b[1]||'')};
+  if(key==='who')return {k:'who',c:p.c,id:b[0],t:inline(b[1]||'')};
+  if(key==='need')return {k:'need',c:cond(p.s)};
+  throw Error('Unknown line "'+key+':"')}
+function parse(text){
+  const S={title:'',id:'',version:'',blurb:'',role:'',record:{name:'Ledger',tab:'Record',states:{}},entries:{},people:{},hooks:{},init:{},art:{},look:null,scenes:{},order:[],errors:[]};
+  let sc=null,ch=null;
+  String(text).replace(/\r/g,'').split('\n').forEach((raw,ln)=>{try{
+    const line=raw.trim();if(!line||line.startsWith('//'))return;
+    if(line[0]==='@'){const m=line.match(/^@(\w+)\s*(.*)$/),v=m[2],b=SPLIT(v);
+      if(['title','id','version','blurb','role','after','cover'].includes(m[1]))S[m[1]]=v;
+      else if(m[1]==='record'){S.record.name=b[0];S.record.tab=b[1];b.slice(2).forEach(x=>{const[k,l]=x.split('=');S.record.states[k.trim()]=l.trim()})}
+      else if(m[1]==='entry')S.entries[b[0]]={to:b[1],t:b[2]};
+      else if(m[1]==='who')S.people[b[0]]={n:b[1],r:b[2]};
+      else if(m[1]==='hook')S.hooks[v.split(' ')[0]]=effects(v.slice(v.indexOf(' ')));
+      else if(m[1]==='set')effects(v).forEach(e=>S.init[e.id]=e.n);
+      else if(m[1]==='look')S.look=b;
+      else if(m[1]==='art'){(S.art[b[0]]=S.art[b[0]]||[]).push({t:b[1],d:/^[\sMmLlHhVvCcSsQqTtAaZz0-9.,\-]+$/.test(b[2])?b[2]:''})}
+      else throw Error('Unknown setting @'+m[1]);return}
+    if(line[0]==='#'){const id=line.slice(1).trim();if(!/^\w+$/.test(id))throw Error('Bad scene name '+id);if(S.scenes[id])throw Error('Scene used twice: '+id);
+      sc=S.scenes[id]={id,ch:null,cmds:[],ps:[],choices:[],end:null,ln:ln+1};S.order.push(id);ch=null;return}
+    if(!sc)throw Error('Text before the first scene');
+    if(line[0]==='~'){const b=SPLIT(line.slice(1));sc.ch={t:b[0],a:b[1]||''};return}
+    if(line[0]==='!'){const b=SPLIT(line.slice(1));sc.end={kind:b[0],death:b[1]==='death',t:b[2]};return}
+    if(line[0]==='%'){const m=line.slice(1).trim().match(/^(\w+):\s*(.*)$/);sc.cmds.push(cmd(m[1],m[2]));return}
+    if(line.startsWith('* ')){ch={t:inline(line.slice(1).trim()),ln:ln+1,if:null,hold:false,cmds:[],say:[],go:[]};sc.choices.push(ch);return}
+    if(ch){if(line==='hold'){ch.hold=true;return}
+      const m=line.match(/^(if|do|note|because|who|say|go):\s*(.*)$/);if(!m)throw Error('Unexpected text inside a choice: '+line.slice(0,40));
+      if(m[1]==='if')ch.if=cond(m[2]);
+      else if(m[1]==='say'){const p=pre(m[2]);ch.say.push({c:p.c,p:inline(p.s)})}
+      else if(m[1]==='go'){const p=pre(m[2]);ch.go.push({c:p.c,to:p.s})}
+      else ch.cmds.push(cmd(m[1],m[2]));return}
+    const p=pre(line);sc.ps.push({c:p.c,p:inline(p.s)});
+  }catch(e){S.errors.push('Line '+(ln+1)+': '+e.message)}});
+  if(!S.title||!/^[\w-]+$/.test(S.id))S.errors.push('The story needs @title and @id');
+  if(!S.order.length)S.errors.push('The story has no scenes');
+  for(const id of S.order){const s=S.scenes[id];
+    if(!s.end&&!s.choices.length)S.errors.push('Scene '+id+' has no choices and is not an ending');
+    s.choices.forEach(c=>{if(!c.go.length)S.errors.push('A choice in '+id+' goes nowhere');c.go.forEach(g=>{if(!S.scenes[g.to])S.errors.push('Scene '+id+' leads to a missing scene: '+g.to)})})}
+  return S}
+const raw=(ps,v)=>ps.map(p=>typeof p==='string'?p:raw(p.c(v)?p.a:p.b,v)).join('');
+const txt=(parts,v)=>raw(parts,v).replace(/ {2,}/g,' ').replace(/ ([.,;:?!])/g,'$1').trim();
+function run(cmds,r,S){for(const c of cmds){if(c.k==='need'||(c.c&&!c.c(r)))continue;
+  if(c.k==='do')for(const g of c.e){if(g.c&&!g.c(r))continue;for(const e of g.l){
+    if(e.k==='rec'){if(r.rec[e.id]===e.v)continue;r.rec[e.id]=e.v;(r.now=r.now||{})[e.id]=1;r.recAt=(r.recAt||[]).filter(x=>x!==e.id).concat(e.id);(S.hooks[e.v]||[]).forEach(h=>r.vars[h.id]=(r.vars[h.id]||0)+(h.o==='-'?-h.n:h.n))}
+    else r.vars[e.id]=e.o==='='?e.n:(r.vars[e.id]||0)+(e.o==='-'?-e.n:e.n)}}
+  else if(c.k==='note'){if(!r.notes.some(n=>n.id===c.id))r.notes.push({id:c.id,t:txt(c.t,r),b:[]})}
+  else if(c.k==='because'){const n=r.notes.find(n=>n.id===c.id);const t=txt(c.t,r);if(n&&!n.b.includes(t))n.b.push(t)}
+  else if(c.k==='who')r.who[c.id]=txt(c.t,r)}}
+function start(S){const r={ver:S.version,at:S.order[0],vars:{...S.init},rec:{},recAt:[],notes:[],who:{},say:[],n:0,ch:'',back:[]};enter(S,r);return r}
+function enter(S,r){const s=S.scenes[r.at];run(s.cmds,r,S);if(s.ch)r.ch=s.ch.t}
+/* two quotations side by side are two speakers, so each gets its own paragraph */
+const turns=ps=>ps.flatMap(p=>p.split(/(?<=\S")\s+(?="\S)/));
+function page(S,r){const s=S.scenes[r.at];return {id:s.id,ch:s.ch,end:s.end,say:turns(r.say),ps:turns(s.ps.filter(p=>!p.c||p.c(r)).map(p=>txt(p.p,r)).filter(Boolean)),
+  choices:s.choices.map((c,i)=>({i,c})).filter(x=>!x.c.if||x.c.if(r)).map(x=>({i:x.i,t:txt(x.c.t,r),hold:x.c.hold}))}}
+function choose(S,r,i){const s=S.scenes[r.at],c=s.choices[i];if(!c||(c.if&&!c.if(r)))return false;
+  const p=page(S,r);r.back=(r.back||[]).concat([{ps:p.say.concat(p.ps),pick:txt(c.t,r)}]).slice(-12);
+  r.now={};
+  const say=c.say.filter(x=>!x.c||x.c(r)).map(x=>txt(x.p,r));
+  run(c.cmds,r,S);const g=c.go.find(g=>!g.c||g.c(r));r.at=g?g.to:r.at;r.say=say;r.n++;enter(S,r);return true}
+return {parse,start,page,choose,cond}})();
+
+{
+const VERSION='1.0.0',KEY='reckoning.v1',TK='reckoning.text.';
+const $=(s,r=document)=>r.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+/* curly quotes and *italics* are added after escaping, so stories stay plain text */
+const pretty=s=>esc(String(s).replace(/(^|[\s(\[*\u201c\u2014])"/g,'$1\u201c').replace(/"/g,'\u201d').replace(/(^|[\s(\[*\u201c])'/g,'$1\u2018').replace(/'/g,'\u2019')).replace(/\*([^*]+)\*/g,'<em>$1</em>');
+const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v);return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const DEF={runs:{},ends:{},added:{},open:null,settings:{theme:'story',style:'classic',size:19,hold:true,awake:true,buzz:true,custom:{bg:'#11181d',card:'#1a242b',text:'#ece3cf',accent:'#c4573c'}},lastBackup:0,firstPlay:0,nag:0};
+function norm(o){const s=JSON.parse(JSON.stringify(DEF));if(o&&typeof o==='object'){for(const k in s)if(o[k]!==undefined&&typeof o[k]===typeof s[k]||k==='open'&&typeof o[k]==='string')s[k]=o[k];s.settings={...DEF.settings,...(o.settings||{})};s.settings.custom={...DEF.settings.custom,...(s.settings.custom||{})};s.settings.size=Math.min(28,Math.max(16,+s.settings.size||19));for(const id in s.runs){const r=s.runs[id];if(!r||!r.at||!r.vars||!r.rec||!Array.isArray(r.notes))delete s.runs[id]}for(const id in s.ends)if(!Array.isArray(s.ends[id]))delete s.ends[id]}return s}
+let S;try{S=norm(JSON.parse(store.get(KEY)||'null'))}catch(e){S=norm(null)}
+let saveOk=true;const save=()=>{const ok=store.set(KEY,JSON.stringify(S));if(!ok&&saveOk){saveOk=false;setTimeout(()=>toast('This browser is not letting the app save. Your place will be lost when you close it.'),300)}};
+const ui={view:'story',sheet:null,drawer:false,arm:null,fresh:false,toast:'',rk:null};
+let STORIES={},SOON=[],loaded=false;
+/* ---------- stories ---------- */
+const pins={};
+function vcmp(a,b){a=String(a).split('.').map(Number);b=String(b).split('.').map(Number);for(let i=0;i<3;i++)if((a[i]||0)!==(b[i]||0))return (a[i]||0)-(b[i]||0);return 0}
+function addStory(text,built){const s=Engine.parse(text);if(s.errors.length)return s;s.text=text;s.built=built;const o=STORIES[s.id];if(!o||vcmp(s.version,o.version)>0||(built&&vcmp(s.version,o.version)===0))STORIES[s.id]=s;return s}
+/* a story in progress stays on the version it was started with */
+function forRun(id){const r=S.runs[id],live=STORIES[id];if(!r||!live||r.ver===live.version)return live;const k=id+'@'+r.ver;
+  if(!pins[k]){const t=store.get(TK+k);if(t){const p=Engine.parse(t);if(!p.errors.length)pins[k]=p}}
+  if(pins[k])return pins[k];return live.scenes[r.at]?live:null}
+function pin(s){store.set(TK+s.id+'@'+s.version,s.text);tidy()}
+function tidy(){const keep=new Set(Object.entries(S.runs).map(([id,r])=>TK+id+'@'+r.ver));try{for(const k of Object.keys(localStorage))if(k.startsWith(TK)&&!keep.has(k))localStorage.removeItem(k)}catch(e){}}
+/* keep the text of every version that a playthrough is still using */
+function pinAll(){for(const id in S.runs){const s=STORIES[id];if(s&&s.version===S.runs[id].ver&&!store.get(TK+id+'@'+s.version))store.set(TK+id+'@'+s.version,s.text)}}
+async function loadStories(){const inl=[...document.querySelectorAll('script[data-story]')];let list={stories:[],soon:[]};
+  try{const j=$('#stories-json');list=j?JSON.parse(j.textContent):await (await fetch('stories.json')).json()}catch(e){}
+  SOON=list.soon||[];inl.forEach(x=>addStory(x.textContent.trim().replace(/<\\\/script/g,'</script'),true));
+  if(!inl.length)await Promise.all((list.stories||[]).map(async f=>{try{const r=await fetch(f);if(r.ok)addStory(await r.text(),true)}catch(e){}}));
+  for(const id in S.added)addStory(S.added[id],false);
+  pinAll();loaded=true;if(!S.open||!STORIES[S.open]||!S.runs[S.open])ui.view='library';render()}
+/* ---------- look ---------- */
+const THEMES={story:{n:'Match the story'},slate:{n:'Slate and tallow',bg:'#11181d',card:'#1a242b',text:'#ece3cf',accent:'#c4573c'},velvet:{n:'Velvet',bg:'#140c10',card:'#22141a',text:'#f0e2d6',accent:'#b98a3e'},survey:{n:'Survey ink',bg:'#0b1626',card:'#142338',text:'#e9eef0',accent:'#e0573b'},moss:{n:'Tide green',bg:'#0c1715',card:'#152521',text:'#e2ebe2',accent:'#5fae94'},ash:{n:'Ash',bg:'#161616',card:'#222222',text:'#e6e6e6',accent:'#c9c9c9'},black:{n:'High contrast',bg:'#000000',card:'#141414',text:'#ffffff',accent:'#ffb27a'},paper:{n:'Daylight',bg:'#f7f7f3',card:'#e9eae4',text:'#1d2326',accent:'#a33a22'},custom:{n:'Your own'}};
+const hex=h=>/^#[0-9a-f]{6}$/i.test(h||'')?h:'#888888';
+const rgb=h=>[1,3,5].map(i=>parseInt(hex(h).slice(i,i+2),16));
+const mix=(a,b,t)=>{const x=rgb(a),y=rgb(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')};
+const lum=h=>{const c=rgb(h).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const con=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+function toward(c,tx,bg,min){for(let i=0;i<=10;i++){const m=mix(c,tx,i/10);if(con(m,bg)>=min)return m}return tx}
+function theme(){const s=S.settings;if(s.theme==='custom')return s.custom;if(s.theme==='story'){const st=STORIES[S.open]||Object.values(STORIES)[0];const l=st&&st.look;if(l&&l.length>3)return {bg:hex(l[0]),card:hex(l[1]),text:hex(l[2]),accent:hex(l[3])};return THEMES.slate}return THEMES[s.theme]||THEMES.slate}
+function applyTheme(){const t=theme(),d=document.documentElement,p=(k,v)=>d.style.setProperty(k,v),dark=lum(t.bg)<.3;
+  p('--bg',t.bg);p('--card',t.card);p('--card2',mix(t.card,t.text,.08));p('--sel',mix(t.card,t.text,.18));p('--bd',mix(t.card,t.text,.18));p('--tx',t.text);p('--mut',toward(mix(t.text,t.bg,.36),t.text,t.card,4.6));p('--acc',t.accent);p('--acc2',toward(t.accent,t.text,t.card,4.6));p('--onacc',con(t.accent,'#ffffff')>=con(t.accent,'#101010')?'#ffffff':'#101010');p('--dan',toward(dark?'#e2604a':'#b3261e',t.text,t.card,4.6));p('--fs',S.settings.size+'px');
+  d.dataset.style=S.settings.style;d.style.colorScheme=dark?'dark':'light';$('meta[name=theme-color]').content=t.bg}
+/* ---------- drawing ---------- */
+const I={lib:'<path d="M5 4h4v16H5zM9 4h4v16H9zM14 5l4-1 3 15-4 1z"/>',story:'<path d="M12 6c-3-2-6-2-9-1v14c3-1 6-1 9 1 3-2 6-2 9-1V5c-3-1-6-1-9 1zM12 6v14"/>',rec:'<path d="M6 3h10l3 3v15H6zM9 9h7M9 13h7M9 17h4"/>',ends:'<path d="M12 3v6M12 9c0 4-7 3-7 9M12 9c0 4 7 3 7 9M12 9v9"/><circle cx="5" cy="19.5" r="1.5"/><circle cx="12" cy="19.5" r="1.5"/><circle cx="19" cy="19.5" r="1.5"/>',set:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',menu:'<path d="M4 7h16M4 12h16M4 17h16"/>',back:'<path d="M9 7l-5 5 5 5M4 12h11a5 5 0 0 1 5 5v1"/>',seal:'<circle cx="12" cy="10" r="6.5"/><path d="M9.5 10l2 2 3.5-4M8 15.5L6.5 21l5.500-2 5.500 2L16 15.500"/>',open:'<circle cx="12" cy="12" r="8"/><path d="M12 7.500V12l3 2"/>',kept:'<circle cx="12" cy="12" r="8"/><path d="M8.500 12.200l2.500 2.500 4.500-5"/>',broken:'<path d="M9 4.600A8 8 0 0 0 9 19.400M15 4.600a8 8 0 0 1 0 14.800M12.500 3l-2 5 3 3-3 4 2 6"/>',go:'<path d="M9 6l6 6-6 6"/>',person:'<circle cx="12" cy="8" r="4"/><path d="M4.500 20c1-5 4-6.500 7.500-6.500s6.500 1.500 7.500 6.500"/>',plus:'<path d="M12 5v14M5 12h14"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${I[n]||''}</svg>`;
+const art=(st,k)=>{const a=st&&st.art[k];if(!a)return '';const f={ink:'var(--tx)',mut:'var(--bd)',acc:'var(--acc)',bg:'var(--bg)'};return `<svg class="art" viewBox="0 0 360 170" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${a.map(l=>`<path fill="${f[l.t]||f.ink}" fill-rule="evenodd" d="${esc(l.d)}"/>`).join('')}</svg>`};
+const TABS=[['library','Library','lib'],['story','Story','story'],['record','Record','rec'],['endings','Endings','ends'],['settings','Settings','set']];
+const cur=()=>S.open&&S.runs[S.open]?forRun(S.open):null;
+const when=t=>new Date(t).toLocaleDateString(undefined,{day:'numeric',month:'short',year:'numeric'});
+const foundIds=id=>new Set((S.ends[id]||[]).map(e=>e.id));
+const empty=(t,b)=>`<div class="wrap"><h1>${t}</h1><p class="mut">${b}</p><button class="btn pri" data-a="tab" data-v="library">Open the library</button></div>`;
+const V={};
+V.library=()=>{const list=Object.values(STORIES);
+  return {t:'Reckoning',b:`<div class="wrap">${nag()}
+  ${!loaded?'<p class="mut">Opening the library…</p>':!list.length?'<h1>No stories found</h1><p class="mut">The story files could not be read. Check that they were uploaded next to index.html, or add one below.</p>':''}
+  ${list.map(s=>{const r=S.runs[s.id],tot=s.order.filter(i=>s.scenes[i].end).length,f=foundIds(s.id).size;
+    return `<section class="card story">${art(s,s.cover)}<div class="in"><h1>${esc(s.title)}</h1><p>${pretty(s.blurb)}</p>${r&&!r.done?'':`<p class="mut">${pretty(s.role)}</p>`}
+    <p class="meta">${r?(r.done?'You reached an ending.':`You are in: ${esc(r.ch)}.`)+' ':''}${f} of ${tot} endings found.</p>
+    ${r?`<button class="btn pri" data-a="resume" data-id="${s.id}">${r.done?'Go back to the ending':'Continue'}</button><button class="btn" data-a="begin" data-id="${s.id}">Begin again</button>`:`<button class="btn pri" data-a="begin" data-id="${s.id}">Begin</button>`}
+    ${r&&!r.done&&r.ver!==s.version?`<p class="meta">Version ${esc(s.version)} is here. You'll finish this playthrough on version ${esc(r.ver)}, and the new one starts next time you begin.</p>`:''}
+    ${s.built?'':`<button class="btn dan" data-a="dropStory" data-id="${s.id}">${ui.arm==='drop'+s.id?'Tap again to remove it and your place in it':'Remove this story'}</button>`}</div></section>`}).join('')}
+  ${SOON.length?`<section><h2>Being written</h2>${SOON.map(x=>`<div class="later"><h3>${esc(x.title)}</h3><p class="mut">${esc(x.blurb)}</p></div>`).join('')}</section>`:''}
+  <button class="btn" data-a="pickStory">${ic('plus')}Add a story</button></div>`}};
+function nag(){const age=Date.now()-(S.lastBackup||S.firstPlay||Date.now());if(!S.firstPlay||age<7*864e5||Date.now()-S.nag<7*864e5)return '';return `<div class="card"><p>Your stories live only on this phone. It's been a week since the last backup.</p><div class="row"><button class="btn" data-a="tab" data-v="settings">Back up</button><button class="btn" data-a="nagOff">Later</button></div></div>`}
+V.story=()=>{const st=cur();if(!st)return S.open&&S.runs[S.open]?{t:'Story',b:empty('This page is missing','The story file has changed and your place in it no longer exists. You can begin it again from the library.')}:{t:'Story',b:empty('No story open','Pick a story from the library. The app will come back to your page each time you open it.')};
+  const r=S.runs[S.open],p=Engine.page(st,r),e=p.end;
+  const picks=p.choices.map(c=>{const h=c.hold;return `<button class="pick ${h?'hold':''} ${ui.arm==='pick'+c.i?'sel':''}" data-${h?'h':'a'}="${h?c.i:'pick'}" data-i="${c.i}"><i></i>${h?ic('seal'):''}<span>${pretty(c.t)}${h?`<small>${S.settings.hold?'Press and hold. This can\u2019t be taken back.':ui.arm==='pick'+c.i?'Tap again to choose this.':'Tap twice. This can\u2019t be taken back.'}</small>`:''}</span></button>`}).join('');
+  return {t:r.ch,x:(r.back||[]).length&&!r.done?`<button data-a="look" aria-label="Look back">${ic('back')}</button>`:'',b:`${p.ch?art(st,p.ch.a):''}<article class="page ${ui.fresh?'fresh':''}" aria-live="polite">${p.ch?`<h1 tabindex="-1">${esc(p.ch.t)}</h1>`:''}
+  ${p.say.length?`<div class="say">${p.say.map(x=>`<p>${pretty(x)}</p>`).join('')}</div>`:''}
+  ${e?`<p class="endmark">${e.kind==='main'?'An ending':p.choices.length&&!r.done?'An ending, for now':'An early ending'}</p><h1>${esc(e.t)}</h1>`:''}
+  <div class="ps">${p.ps.map(x=>`<p>${pretty(x)}</p>`).join('')}</div>
+  <div class="picks">${e&&p.choices.length?'<p class="endmark">There is a way back.</p>':''}${picks}
+  ${e?(r.done?`<button class="btn pri" data-a="reck" data-n="${(S.ends[S.open]||[]).length-1}">See the Reckoning</button><button class="btn" data-a="begin" data-id="${esc(S.open)}">Begin again from the first page</button>`:`<button class="btn" data-a="accept">${ui.arm==='accept'?'Tap again to end the story here':'Let it end here'}</button>`):''}</div></article>`}};
+V.record=()=>{const st=cur();if(!st)return {t:'Record',b:empty('Nothing on record','Once you begin a story, what you have promised and who you have met is kept here.')};
+  const r=S.runs[S.open],ids=(r.recAt||[]).filter(i=>st.entries[i]).reverse();
+  const by=k=>ids.filter(i=>r.rec[i]===k);const blk=k=>by(k).map(i=>`<div class="prom ${k}">${ic(k)}<div><p>${pretty(st.entries[i].t)}</p><small>${esc(st.entries[i].to)}</small></div></div>`).join('');
+  const ks=Object.keys(st.record.states).filter(k=>by(k).length);const who=Object.keys(r.who).filter(k=>st.people[k]);
+  return {t:st.title,b:`<div class="wrap"><h1>${esc(st.record.name)}</h1>
+  ${ks.length?ks.map(k=>`<section class="card"><h2>${esc(st.record.states[k])}</h2><div>${blk(k)}</div></section>`).join(''):`<p class="mut">You haven't given your word to anyone yet.</p>`}
+  <h1>People</h1>${who.length?`<section class="card"><div>${who.map(k=>`<div class="prom">${ic('person')}<div><p>${esc(st.people[k].n)}</p><small>${esc(st.people[k].r)}</small><p style="margin-top:6px">${pretty(r.who[k])}</p></div></div>`).join('')}</div></section>`:`<p class="mut">Nobody has a reason to remember you yet.</p>`}</div>`}};
+V.endings=()=>{if(ui.rk)return reckoning();const id=S.open&&STORIES[S.open]?S.open:Object.keys(STORIES)[0],s=STORIES[id];if(!s)return {t:'Endings',b:empty('No endings yet','They are kept here once you reach them.')};
+  const es=S.ends[id]||[],all=s.order.filter(i=>s.scenes[i].end),row=i=>{const n=es.map(e=>e.id).lastIndexOf(i),e=es[n];return e?`<button class="slot" data-a="reck" data-n="${n}"><span>${esc(e.t)}<small>${when(e.at)}${es.filter(x=>x.id===i).length>1?`, reached ${es.filter(x=>x.id===i).length} times`:''}</small></span>${ic('go')}</button>`:'<div class="slot no"><span>Not found yet</span></div>'};
+  const sec=(t,k)=>{const l=all.filter(i=>s.scenes[i].end.kind===k).sort((a,b)=>es.some(e=>e.id===b)-es.some(e=>e.id===a));const f=l.filter(i=>es.some(e=>e.id===i)).length;return l.length?`<section class="card"><h2>${t}</h2><p class="meta">${f} of ${l.length} found</p><div>${l.map(row).join('')}</div></section>`:''};
+  return {t:s.title,b:`<div class="wrap"><h1>Endings</h1>${es.length?'':'<p class="mut">You haven\u2019t reached one yet. Each ending you find is kept here with its Reckoning, the page that shows how you got there.</p>'}${sec('Main endings','main')}${sec('Early endings','early')}</div>`}};
+function reckoning(){const id=ui.rk.id,s=STORIES[id],e=(S.ends[id]||[])[ui.rk.n];if(!e){ui.rk=null;return V.endings()}
+  const led=e.notes.filter(n=>n.b.length),rest=e.notes.filter(n=>!n.b.length);const st=s||{entries:{},record:{states:{}}};const c=k=>Object.entries(e.rec||{}).filter(([i,v])=>v===k&&st.entries[i]).length;
+  return {t:'The Reckoning',b:`<div class="wrap"><div><h1>${esc(e.t)}</h1><p class="mut" style="margin-top:8px">${when(e.at)}. You made ${e.n} choices. ${Object.keys(st.record.states).map(k=>`${esc(st.record.states[k])}: ${c(k)}`).join('. ')}.</p></div>
+  ${led.length?`<h2>How it came to this</h2><ol class="rk">${led.map(n=>`<li><p>${pretty(n.t)}</p>${n.b.map(b=>`<p>${pretty(b)}</p>`).join('')}</li>`).join('')}</ol>`:'<p>You didn\u2019t get far enough for much to come back to you.</p>'}
+  ${rest.length?`<details><summary>${rest.length} other turning point${rest.length>1?'s':''}</summary><ul class="plain">${rest.map(n=>`<li>${pretty(n.t)}</li>`).join('')}</ul></details>`:''}
+  <button class="btn" data-a="rkClose">All endings</button></div>`}}
+V.settings=()=>{const s=S.settings,c=s.custom,cr=con(c.text,c.bg),tg=(k,t,d)=>`<button class="set" role="switch" aria-checked="${!!s[k]}" data-a="tog" data-k="${k}"><span>${t}<small>${d}</small></span><i class="tog ${s[k]?'on':''}"></i></button>`;
+  return {t:'Settings',b:`<div class="wrap"><h1>Settings</h1>
+  <section class="card"><h2>Reading</h2><p style="font:var(--fs)/1.5 var(--read)">The tide comes in at ten. You gave your word.</p><div class="row"><button class="btn" data-a="size" data-d="-1">Smaller text</button><button class="btn" data-a="size" data-d="1">Larger text</button></div>
+  ${tg('hold','Press and hold for final choices','Turn off to tap twice instead')}${tg('awake','Keep the screen on','While a story is open')}${tg('buzz','Vibrate on final choices','If your phone allows it')}</section>
+  <section class="card"><h2>Colors</h2><div class="themes">${Object.entries(THEMES).map(([k,t])=>{const w=k==='custom'?c:k==='story'?null:t;return `<button class="th ${s.theme===k?'on':''}" data-a="theme" data-v="${k}">${w?`<span class="sw">${['bg','card','text','accent'].map(x=>`<i style="background:${hex(w[x])}"></i>`).join('')}</span>`:''}<span>${t.n}</span></button>`}).join('')}</div>
+  ${s.theme==='custom'?`<div class="cols">${[['bg','Page'],['card','Cards'],['text','Text'],['accent','Accent']].map(([k,l])=>`<label>${l}<input type="color" id="c-${k}" data-c="${k}" value="${hex(c[k])}"></label>`).join('')}</div><p class="meta" id="cwarn">${cr<4.5?'These text and page colors are hard to read together.':''}</p>`:''}</section>
+  <section class="card"><h2>Layout</h2><div class="seg">${[['classic','Classic'],['tiles','Tiles'],['outline','Outline'],['poster','Poster'],['soft','Soft']].map(([k,l])=>`<button class="${s.style===k?'on':''}" data-a="style" data-v="${k}">${l}</button>`).join('')}</div></section>
+  <section class="card"><h2>Backup</h2><p class="mut">${S.lastBackup?'Last backup '+when(S.lastBackup)+'.':'No backup yet.'} Everything is stored on this phone and nowhere else.</p><div class="row"><button class="btn" data-a="exp">Save a file</button><button class="btn" data-a="copy">Copy as text</button></div><button class="btn" data-a="pickStory">Restore from a file</button></section>
+  <section class="card"><h2>Start over</h2><button class="btn dan" data-a="wipe">${ui.arm==='wipe'?'Tap again to erase every save and ending':'Erase everything'}</button></section>
+  <p class="mut">Reckoning ${VERSION}${Object.values(STORIES).map(x=>`. ${esc(x.title)} ${esc(x.version)}`).join('')}</p></div>`}};
+/* ---------- sheets ---------- */
+const SH={look:()=>{const r=S.runs[S.open];return `<h2>Look back</h2><p class="mut">The last few pages, and what you chose. You can read them, but you can't change them.</p>${(r.back||[]).slice().reverse().map(b=>`<div class="back">${b.ps.map(p=>`<p>${pretty(p)}</p>`).join('')}<p><b>${pretty(b.pick)}</b></p></div>`).join('')}<button class="btn" data-a="close">Back to the story</button>`},
+ begin:d=>{const r=S.runs[d.id];return `<h2>Begin again?</h2><p>You're partway through this story, in ${esc(r.ch)}. Starting over loses your place. The endings you've found are kept.</p><button class="btn dan" data-a="beginYes" data-id="${esc(d.id)}">Start from the first page</button><button class="btn" data-a="close">Keep reading</button>`},
+ imp:d=>`<h2>${d.t}</h2>${d.b}${d.ok?`<button class="btn pri" data-a="${d.ok[0]}">${d.ok[1]}</button>`:''}<button class="btn" data-a="close">${d.ok?'Cancel':'Close'}</button>`};
+/* ---------- render ---------- */
+let last='';
+function render(){applyTheme();const m=$('main'),k=ui.view+(ui.rk?'r':'')+(ui.view==='story'&&S.open&&S.runs[S.open]?S.runs[S.open].at+S.runs[S.open].n:''),sc=m&&last===k?m.scrollTop:0;const v=V[ui.view](),sh=$('.sheet'),ss=sh?sh.scrollTop:0;
+  $('#app').innerHTML=`<header class="bar"><button class="menubtn" data-a="menu" aria-label="Menu">${ic('menu')}</button><span>${esc(v.t)}</span>${v.x||''}</header><main>${v.b}</main><nav class="tabs">${TABS.map(([id,l,i])=>`<button class="${ui.view===id?'on':''}" ${ui.view===id?'aria-current="page"':''} data-a="tab" data-v="${id}">${ic(i)}${l}</button>`).join('')}</nav>
+  ${ui.drawer?`<div class="veil" data-a="close"></div><div class="drawer" role="dialog" aria-label="Menu">${TABS.map(([id,l,i])=>`<button class="${ui.view===id?'on':''}" data-a="tab" data-v="${id}">${ic(i)}${l}</button>`).join('')}</div>`:''}
+  ${ui.sheet?`<div class="veil" data-a="close"></div><div class="sheet" role="dialog" aria-modal="true">${SH[ui.sheet.k](ui.sheet)}</div>`:''}${ui.toast?`<div class="toast" role="status">${esc(ui.toast)}</div>`:''}`;
+  $('main').scrollTop=sc;const n=$('.sheet');if(n)n.scrollTop=ss;last=k;ui.fresh=false;wake()}
+let tt;function toast(t){ui.toast=t;render();clearTimeout(tt);tt=setTimeout(()=>{ui.toast='';const x=$('.toast');if(x)x.remove()},4200)}
+let wl=null;async function wake(){const want=S.settings.awake&&ui.view==='story'&&S.open&&!document.hidden;try{if(want&&!wl&&navigator.wakeLock){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>wl=null)}else if(!want&&wl){wl.release();wl=null}}catch(e){wl=null}}
+document.addEventListener('visibilitychange',wake);
+/* ---------- playing ---------- */
+function begin(id){const s=STORIES[id];if(!s)return;S.runs[id]=Engine.start(s);S.open=id;if(!S.firstPlay)S.firstPlay=Date.now();pin(s);save();ui.view='story';ui.sheet=null;ui.fresh=true;ui.rk=null;render();try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}}
+function finish(){const id=S.open,r=S.runs[id],st=forRun(id),e=st.scenes[r.at].end;if(r.done)return;r.done=true;(S.ends[id]=S.ends[id]||[]).push({id:r.at,t:e.t,kind:e.kind,at:Date.now(),n:r.n,notes:r.notes,rec:r.rec});r.back=[]}
+function take(i){const id=S.open,st=cur(),r=S.runs[id];if(!st||r.done)return;if(!Engine.choose(st,r,i))return;ui.arm=null;const p=Engine.page(st,r);if(p.end&&!p.choices.length)finish();ui.fresh=true;save();render();const m=$('main');m.scrollTop=0}
+const A={tab(d){ui.view=d.v;ui.drawer=false;ui.sheet=null;ui.rk=null;ui.arm=null;render()},menu(){ui.drawer=true;render()},close(){ui.sheet=null;ui.drawer=false;ui.arm=null;render()},
+ pick(d){take(+d.i)},resume(d){S.open=d.id;save();ui.view='story';render()},begin(d){const r=S.runs[d.id];if(r&&!r.done&&r.n>0){ui.sheet={k:'begin',id:d.id};render()}else begin(d.id)},beginYes(d){begin(d.id)},
+ look(){ui.sheet={k:'look'};render()},accept(){if(ui.arm!=='accept'){ui.arm='accept';render();return}ui.arm=null;finish();save();render()},
+ reck(d){ui.view='endings';ui.rk={id:S.open&&STORIES[S.open]?S.open:Object.keys(STORIES)[0],n:+d.n};render()},rkClose(){ui.rk=null;render()},
+ size(d){S.settings.size=Math.min(28,Math.max(16,S.settings.size+ +d.d));save();render()},tog(d){S.settings[d.k]=!S.settings[d.k];save();render()},theme(d){S.settings.theme=d.v;save();render()},style(d){S.settings.style=d.v;save();render()},
+ nagOff(){S.nag=Date.now();save();render()},pickStory(){$('#file').value='';$('#file').click()},
+ exp(){const b=new Blob([backup()],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);const d=new Date();a.download=`reckoning-backup-${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}.json`;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5e3);S.lastBackup=Date.now();save();toast('Backup saved to your downloads.')},
+ async copy(){try{await navigator.clipboard.writeText(backup());S.lastBackup=Date.now();save();toast('Backup copied. Paste it somewhere safe.')}catch(e){toast('Copying was blocked. Try saving a file instead.')}},
+ wipe(){if(ui.arm!=='wipe'){ui.arm='wipe';render();return}S=norm(null);ui.arm=null;tidy();save();ui.view='library';STORIES=Object.fromEntries(Object.entries(STORIES).filter(([,s])=>s.built));render();toast('Everything has been erased.')},
+ dropStory(d){if(ui.arm!=='drop'+d.id){ui.arm='drop'+d.id;render();return}delete S.added[d.id];delete STORIES[d.id];delete S.runs[d.id];ui.arm=null;if(S.open===d.id)S.open=null;tidy();save();render();toast('Story removed. Its endings are kept in case you add it again.')},
+ impYes(){const p=ui.sheet.p;ui.sheet=null;if(p.kind==='story'){S.added[p.s.id]=p.text;addStory(p.text,false);save();ui.view='library';render();toast(p.s.title+' has been added.')}else{S=norm(p.data.state);for(const k in p.data.texts||{})store.set(TK+k,p.data.texts[k]);for(const id in S.added)addStory(S.added[id],false);pinAll();save();tidy();ui.view='library';render();toast('Backup restored.')}}};
+function backup(){const texts={};for(const [id,r] of Object.entries(S.runs)){const s=STORIES[id];if(!s||s.version!==r.ver){const t=store.get(TK+id+'@'+r.ver);if(t)texts[id+'@'+r.ver]=t}}return JSON.stringify({app:'reckoning',v:1,at:Date.now(),state:S,texts})}
+$('#file').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;const text=await f.text();let d;
+  if(text.trim()[0]==='{'){try{const j=JSON.parse(text);if(j.app!=='reckoning'||!j.state)throw 0;const st=norm(j.state),n=Object.keys(st.runs).length,m=Object.values(st.ends).reduce((a,x)=>a+x.length,0);d={t:'Restore this backup?',b:`<p>It was made on ${when(j.at)} and holds ${n} stor${n===1?'y':'ies'} in progress and ${m} ending${m===1?'':'s'}. It replaces everything in the app now.</p>`,ok:['impYes','Replace what\u2019s here'],p:{kind:'backup',data:j}}}catch(x){d={t:'That file can\u2019t be used',b:'<p>It isn\u2019t a Reckoning backup.</p>'}}}
+  else{const s=Engine.parse(text);const o=STORIES[s.id];if(s.errors.length)d={t:'That story can\u2019t be read',b:`<p>${s.errors.length} problem${s.errors.length>1?'s':''} in the file. The first ones:</p><ul class="plain">${s.errors.slice(0,5).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`};
+   else if(o&&vcmp(s.version,o.version)<=0)d={t:'You already have this',b:`<p>${esc(s.title)} ${esc(o.version)} is in your library. This file is version ${esc(s.version)}.</p>`};
+   else d={t:o?'Update this story?':'Add this story?',b:`<p><b>${esc(s.title)}</b>, version ${esc(s.version)}. ${s.order.length} scenes, ${s.order.filter(i=>s.scenes[i].end).length} endings.</p>${o&&S.runs[s.id]&&!S.runs[s.id].done?'<p>The playthrough you\u2019re in stays on the version you started. The new one applies next time you begin.</p>':''}`,ok:['impYes',o?'Update it':'Add it'],p:{kind:'story',s,text}}}
+  ui.toast='';ui.sheet={k:'imp',...d};render()});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&A[el.dataset.a]){if(ui.arm&&!['wipe','accept','dropStory'].includes(el.dataset.a))ui.arm=null;A[el.dataset.a](el.dataset,el)}
+  const h=e.target.closest('[data-h]');if(h&&(!S.settings.hold||e.detail===0)){const k='pick'+h.dataset.h;if(ui.arm===k){buzz();take(+h.dataset.h)}else{ui.arm=k;render();const b=$(`[data-h="${h.dataset.h}"]`);if(b)b.focus()}}});
+/* press and hold; keyboard and screen readers get a confirm step through click instead */
+let hp=null;const stop=()=>{if(hp){clearTimeout(hp.t);hp.el.classList.remove('going');hp=null}};const buzz=()=>{if(S.settings.buzz)try{navigator.vibrate&&navigator.vibrate(35)}catch(e){}};
+document.addEventListener('pointerdown',e=>{const el=e.target.closest('[data-h]');if(!el||!S.settings.hold||hp)return;el.classList.add('going');hp={el,x:e.clientX,y:e.clientY,t:setTimeout(()=>{const i=+el.dataset.h;stop();buzz();take(i)},760)}});
+document.addEventListener('pointermove',e=>{if(hp&&Math.hypot(e.clientX-hp.x,e.clientY-hp.y)>14)stop()});for(const x of['pointerup','pointercancel'])document.addEventListener(x,stop);
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.pick'))e.preventDefault()});
+document.addEventListener('input',e=>{const k=e.target.dataset&&e.target.dataset.c;if(k){S.settings.custom[k]=e.target.value;save();applyTheme();const c=S.settings.custom,w=$('#cwarn');if(w)w.textContent=con(c.text,c.bg)<4.5?'These text and page colors are hard to read together.':''}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&(ui.sheet||ui.drawer))A.close()});
+/* Android back: close what is open, then step back to the story or library, then leave */
+const guard=()=>{try{history.pushState({g:1},'')}catch(e){}};
+addEventListener('popstate',()=>{if(ui.sheet||ui.drawer){A.close();guard()}else if(ui.rk){ui.rk=null;render();guard()}else if(ui.view!=='library'){ui.view='library';render();guard()}else try{history.back()}catch(e){}});guard();
+if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+render();loadStories();
+}
+</script>
+</body>
+</html>
