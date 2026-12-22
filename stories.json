@@ -1,0 +1,7 @@
+{
+  "stories": ["what-you-swore.story.txt"],
+  "soon": [
+    {"title": "The King's Double", "blurb": "You were hired to play the king for one night. It was the night he was murdered."},
+    {"title": "The True Map", "blurb": "What your ink draws becomes real. What it erases was never there, except to you."}
+  ]
+}
